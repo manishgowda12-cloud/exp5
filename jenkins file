@@ -1,11 +1,18 @@
-
 pipeline {
     agent any
 
     stages {
+
+        stage('Prepare Files') {
+            steps {
+                bat 'copy /Y C:\\JenkinsDemo1\\index.html index.html'
+                bat 'copy /Y C:\\JenkinsDemo1\\Dockerfile Dockerfile'
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t nehapmca/demobook:v1 .'
+                bat 'docker build -t manishgowda2004/demobook:v1 .'
             }
         }
 
@@ -16,15 +23,16 @@ pipeline {
                     usernameVariable: 'USERNAME',
                     passwordVariable: 'PASSWORD'
                 )]) {
-                    bat 'docker login -u %USERNAME% -p %PASSWORD%'
-                    bat 'docker push nehapmca/demobook:v1'
+                    bat 'echo %PASSWORD%| docker login -u %USERNAME% --password-stdin'
+                    bat 'docker push manishgowda2004/demobook:v1'
                 }
             }
         }
 
         stage('Run Container') {
             steps {
-                bat 'docker run -d -p 7070:80 nehapmca/demobook:v1'
+                bat 'docker rm -f demobook || exit /b 0'
+                bat 'docker run -d --name demobook -p 7070:80 manishgowda2004/demobook:v1'
             }
         }
     }
